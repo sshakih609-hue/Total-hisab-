@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Total Hisab</title>
+<style>
+:root{
+  --bg:#F4F2EC;--surface:#FFFFFF;--soft:#FAF9F6;--line:#E5E1D8;--track:#EAE6DC;
+  --primary:#0E3A2D;--primary2:#15513E;--mint:#E9F2EE;--mintB:#B7D4C8;--mintStrong:#6FA991;
+  --ink:#1B2420;--muted:#5F6863;--wa:#128C4A;--red:#C93333;--redSoft:#FDECEC;--redB:#F5C2C2;
+  --amber:#FFF6E0;--amberB:#E6CB85;--amberT:#7A5400;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{padding-bottom:84px}
+.wrap{max-width:600px;margin:0 auto;padding:12px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.brand{font-size:21px;font-weight:800;color:var(--primary);letter-spacing:-.3px}
+.pills{display:flex;align-items:center;gap:6px}
+.pill{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:7px 11px;font-size:12px;font-weight:700;cursor:pointer;min-height:36px}
+.pill.total{background:var(--mint);border-color:var(--mintB);color:var(--primary);font-family:var(--mono)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px}
+.card.soft{background:var(--soft)}
+.card.lock{background:var(--soft);border:1.5px solid var(--mintB)}
+.row{display:flex;align-items:center;gap:8px}
+.row.between{justify-content:space-between}
+.row.wraprow{flex-wrap:wrap}
+.grow{flex:1;min-width:0}
+.muted{color:var(--muted);font-size:12px}
+.mono{font-family:var(--mono)}
+.lbl{font-size:12px;font-weight:800;color:var(--primary);margin-bottom:6px;display:flex;align-items:center;gap:6px}
+select,input,textarea{width:100%;font-family:inherit;font-size:14px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;outline:none}
+textarea{min-height:112px;resize:vertical;font-family:var(--mono);line-height:1.45}
+select:focus,input:focus,textarea:focus{border-color:var(--primary)}
+.status-bar{margin-top:8px;background:var(--mint);border-radius:10px;padding:8px 10px;display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;color:var(--primary)}
+.friends-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;background:var(--surface);border:1.5px solid var(--mintB);border-radius:14px;padding:10px 12px;margin-bottom:10px;cursor:pointer;text-align:left}
+.friends-bar.active{background:var(--mint)}
+.friends-bar .f-title{font-size:13px;font-weight:800;color:var(--primary)}
+.friends-bar .f-sub{font-size:11px;color:var(--muted);margin-top:1px}
+.badge{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:3px 8px;font-size:11px;font-weight:700;background:var(--mint);color:var(--primary);border:1px solid var(--mintB)}
+.badge.amber{background:var(--amber);color:var(--amberT);border-color:var(--amberB)}
+.badge.red{background:var(--redSoft);color:var(--red);border-color:var(--redB)}
+.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:10px 14px;font-size:13px;font-weight:700;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.btn.primary{background:var(--primary);color:#fff;border-color:var(--primary)}
+.btn.wa{background:var(--wa);color:#fff;border-color:var(--wa)}
+.btn.danger{background:var(--redSoft);color:var(--red);border-color:var(--redB)}
+.btn.sm{padding:7px 11px;min-height:36px;font-size:12px}
+.btn.full{width:100%}
+.sum-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.sum-box{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:11px}
+.sum-box.grand{background:var(--primary);color:#fff;border-color:var(--primary)}
+.sum-box .k{font-size:11px;color:var(--muted);font-weight:700}
+.sum-box.grand .k{color:#CBE3D8}
+.sum-box .v{font-size:20px;font-weight:800;font-family:var(--mono);margin-top:4px}
+.load-group{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:10px}
+.load-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:13px;font-weight:800;color:var(--ink)}
+.load-grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.lcell{display:flex;justify-content:space-between;align-items:center;padding:8px 9px;border-radius:10px;background:var(--soft);border:1px solid var(--line);font-family:var(--mono);font-size:13px;font-weight:700}
+.lcell.top{background:var(--mint);border-color:var(--mintStrong);color:var(--primary)}
+.lcell .n{font-weight:800;color:var(--primary)}
+.lcell .a{color:var(--ink);font-size:12px}
+.seg{display:flex;gap:6px;background:var(--track);padding:4px;border-radius:12px;margin-bottom:10px;overflow-x:auto}
+.seg button{flex:1;border:0;background:transparent;color:var(--muted);font-weight:700;font-size:12px;padding:8px 10px;border-radius:9px;cursor:pointer;white-space:nowrap;min-height:36px}
+.seg button.on{background:var(--surface);color:var(--primary);box-shadow:0 1px 2px rgba(0,0,0,.07)}
+.chart-1{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.chart-2{display:grid;grid-template-columns:repeat(10,1fr);gap:3px}
+.chart-3{display:grid;grid-template-columns:repeat(11,1fr);gap:2px}
+.ccell{background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:4px 2px;text-align:center;min-height:38px;display:flex;flex-direction:column;justify-content:center;font-family:var(--mono)}
+.ccell.has{background:var(--mint);border-color:var(--mintStrong)}
+.ccell .cn{font-size:11px;font-weight:800;color:var(--ink);line-height:1.1}
+.ccell .cv{font-size:9px;color:var(--primary);font-weight:700;line-height:1.1;margin-top:2px;overflow:hidden;text-overflow:ellipsis}
+.ccell.tiny{min-height:32px;padding:3px 1px;border-radius:5px}
+.ccell.tiny .cn{font-size:9px}
+.ccell.tiny .cv{font-size:8px}
+.slip-pre{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:10px;font-family:var(--mono);font-size:12px;white-space:pre-wrap;line-height:1.45;margin:8px 0}
+.tog{border:1px solid var(--line);border-radius:999px;padding:6px 10px;font-size:11px;font-weight:800;cursor:pointer;min-height:34px;background:var(--redSoft);color:var(--red);border-color:var(--redB)}
+.tog.on{background:var(--mint);color:var(--primary);border-color:var(--mintStrong)}
+.nav{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:20}
+.nav button{flex:1;border:0;background:transparent;color:var(--muted);font-size:11px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;border-radius:12px;cursor:pointer;min-height:48px}
+.nav button.on{color:var(--primary);background:var(--mint)}
+.nav .ic{font-size:18px;line-height:1}
+.modal-bg{position:fixed;inset:0;background:rgba(14,26,22,.55);display:none;align-items:flex-end;justify-content:center;z-index:50}
+.modal-bg.open{display:flex}
+.modal{background:var(--bg);width:100%;max-width:600px;max-height:92vh;overflow-y:auto;border-radius:22px 22px 0 0;padding:14px 14px 28px}
+.chart-banner{background:var(--primary);color:#fff;border-radius:14px;padding:12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.chart-footer{background:var(--primary);color:#fff;border-radius:12px;padding:10px 12px;margin-top:10px;font-family:var(--mono);font-size:12px;font-weight:700;text-align:center}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--primary);color:#fff;padding:10px 16px;border-radius:999px;font-size:13px;font-weight:700;display:none;z-index:80;box-shadow:0 4px 16px rgba(0,0,0,.2)}
+.toast.show{display:block}
+.empty{text-align:center;color:var(--muted);font-size:13px;padding:18px 10px}
+.divider{height:1px;background:var(--line);margin:10px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand">Total Hisab</div>
+    <div class="pills">
+      <button class="pill" id="btnLang" onclick="toggleLang()">EN</button>
+      <button class="pill" id="btnUnit" onclick="toggleUnit()">₹ Rs</button>
+      <div class="pill total" id="topGrand">₹0</div>
+    </div>
+  </div>
+  <div id="app"></div>
+</div>
+
+<nav class="nav" id="bottomNav"></nav>
+
+<!-- Friends / Shared Group Modal -->
+<div class="modal-bg" id="friendsModal" onclick="if(event.target===this)closeModal('friendsModal')">
+  <div class="modal" id="friendsModalBody"></div>
+</div>
+
+<!-- Full Open-to-Close Chart Modal -->
+<div class="modal-bg" id="chartModal" onclick="if(event.target===this)closeModal('chartModal')">
+  <div class="modal" id="chartModalBody"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const MARKETS=[
+  ["श्रीदेवी","Sridevi"],["टाइम बाज़ार","Time Bazar"],["मधुर डे","Madhur Day"],["मिलन डे","Milan Day"],
+  ["राजधानी डे","Rajdhani Day"],["सुप्रीम डे","Supreme Day"],["कल्याण","Kalyan"],
+  ["श्रीदेवी नाइट","Sridevi Night"],["मधुर नाइट","Madhur Night"],["मिलन नाइट","Milan Night"],
+  ["कल्याण नाइट","Kalyan Night"],["राजधानी नाइट","Rajdhani Night"],["मेन बाज़ार","Main Bazar"],["अन्य मार्केट","Other Market"]
+];
+const SESSIONS=[["ओपन","Open"],["क्लोज़","Close"],["जोड़ी/फुल","Jodi / Full"]];
+const ORD=[1,2,3,4,5,6,7,8,9,0];
+const END=["1","2","3","4","5","6","7","8","9","0"];
+const SP={
+  1:["128","137","146","236","245","290","380","470","489","560","579","678"],
+  2:["129","138","147","156","237","246","345","390","480","570","589","679"],
+  3:["120","139","148","157","238","247","256","346","490","580","670","689"],
+  4:["130","149","158","167","239","248","257","347","356","590","680","789"],
+  5:["140","159","168","230","249","258","267","348","357","456","690","780"],
+  6:["123","150","169","178","240","259","268","349","358","367","457","790"],
+  7:["124","160","179","250","269","278","340","359","368","458","467","890"],
+  8:["125","134","170","189","260","279","350","369","378","459","468","567"],
+  9:["126","135","180","234","270","289","360","379","450","469","478","568"],
+  0:["127","136","145","190","235","280","370","389","460","479","569","578"]
+};
+const DP={
+  1:["119","155","227","335","344","399","588","669","100"],
+  2:["110","228","255","200","336","499","660","688","778"],
+  3:["166","229","337","355","300","445","599","779","788"],
+  4:["112","130","167","220","266","338","400","455","699"],
+  5:["113","122","177","339","366","447","500","799","889"],
+  6:["114","277","330","448","466","556","600","880","899"],
+  7:["115","133","188","223","377","449","557","566","700"],
+  8:["116","224","233","288","440","477","558","800","990"],
+  9:["117","144","199","225","388","559","577","667","900"],
+  0:["118","226","244","299","334","488","550","668","677"]
+};
+const TP={1:["777"],2:["444"],3:["111"],4:["888"],5:["555"],6:["222"],7:["999"],8:["666"],9:["333"],0:["000"]};
+const CUT={0:"5",5:"0",1:"6",6:"1",2:"7",7:"2",3:"8",8:"3",4:"9",9:"4"};
+
+const STR={
+  HI:{
+    lock:"चुना हुआ मार्केट",ph:"इस मार्केट का मैसेज पेस्ट करें...\nउदा: 2.5034567.50 या 50=fm.503",
+    calcSave:"हिसाब जोड़ें व सेव करें",paste:"पेस्ट",clear:"बॉक्स साफ़",
+    s1:"1-अंक कुल",s2:"2-अंक कुल (Jodi)",s3:"3-अंक कुल (Panna)",sg:"मार्केट कुल टोटल",
+    fullLoad:"पूरी लोडिंग",fullChart:"पूरा चार्ट",noLoad:"लोडिंग में अभी कोई डेटा नहीं है।",
+    navHisab:"हिसाब",navChart:"चार्ट",navSlip:"स्लिप",navCtrl:"ON/OFF",navHist:"हिस्ट्री",
+    c1:"1-अंक (10)",c2:"जोड़ी (100)",c3:"पाना (220)",all:"सभी",otc:"ओपन से क्लोज़",sessOnly:"चुना सेशन",
+    saveChart:"चार्ट सेव करें",savedCharts:"सेव चार्ट",dlPng:"PNG डाउनलोड",wa:"WhatsApp शेयर",
+    sh1:"1-अंक",sh2:"जोड़ी",sh3:"पाना",short:"शॉर्ट",
+    byMkt:"मार्केट स्लिप",byMsg:"हर मैसेज स्लिप",copyAll:"सब कॉपी",copy:"कॉपी",del:"हटाएं",
+    allMkt:"सभी मार्केट",allSess:"सभी सेशन",today:"आज",allDates:"सभी तारीख",
+    fullDay:"पूरा दिन मार्केट",eachSlip:"हर पर्ची",clearMkt:"मार्केट साफ़",
+    tOn:"टोटल ON",tOff:"टोटल OFF",lOn:"लोडिंग ON",lOff:"लोडिंग OFF",
+    allTOn:"सब टोटल ON",allLOn:"सब लोडिंग ON",ctrlTitle:"टोटल व लोडिंग कंट्रोल",
+    friends:"दोस्त / शेयर ग्रुप",personal:"पर्सनल (सिर्फ आप)",createGrp:"नया ग्रुप बनाएं",
+    joinGrp:"कोड से जुड़ें",inviteCode:"इनवाइट कोड",members:"ग्रुप मेंबर",owner:"ओनर",
+    postedBy:"पोस्ट:",leave:"ग्रुप छोड़ें",close:"बंद",savedNote:"यह चार्ट अलग से सुरक्षित है — जब तक आप न हटाएं डिलीट नहीं होगा।",
+    noSaved:"अभी कोई सेव चार्ट नहीं है।",copied:"कॉपी हो गया!",saved:"हमेशा के लिए सेव हो गया!",
+    badIn:"सही नंबर और रेट लिखें",switchMe:"पोस्ट करने वाला नाम (डेमो)",grpHint:"ग्रुप का नाम (उदा: कल्याण टीम)",
+    codeHint:"6-अक्षर का कोड",cloudNote:"Browser HTML demo localStorage में चलता है। असली live friend cloud sync Android app में Google Sign-In से चालू है।"
+  },
+  EN:{
+    lock:"Locked Market",ph:"Paste message for this market...\nEx: 2.5034567.50 or 50=fm.503",
+    calcSave:"Calculate & Save",paste:"Paste",clear:"Clear",
+    s1:"1-Ank Total",s2:"2-Ank Total (Jodi)",s3:"3-Ank Total (Panna)",sg:"Market Grand Total",
+    fullLoad:"Full Loading",fullChart:"Full Chart",noLoad:"No loading data yet.",
+    navHisab:"Hisab",navChart:"Chart",navSlip:"Slips",navCtrl:"ON/OFF",navHist:"History",
+    c1:"1-Ank (10)",c2:"Jodi (100)",c3:"Panna (220)",all:"All",otc:"Open to Close",sessOnly:"Active Session",
+    saveChart:"Save Chart",savedCharts:"Saved Charts",dlPng:"Download PNG",wa:"WhatsApp Share",
+    sh1:"1-Ank",sh2:"Jodi",sh3:"Panna",short:"Short",
+    byMkt:"By Market",byMsg:"By Message",copyAll:"Copy All",copy:"Copy",del:"Delete",
+    allMkt:"All Markets",allSess:"All Sessions",today:"Today",allDates:"All Dates",
+    fullDay:"Full Day Market",eachSlip:"Each Slip",clearMkt:"Clear Market",
+    tOn:"Total ON",tOff:"Total OFF",lOn:"Load ON",lOff:"Load OFF",
+    allTOn:"All Total ON",allLOn:"All Load ON",ctrlTitle:"Total & Loading Control",
+    friends:"Friends / Shared",personal:"Personal (Only You)",createGrp:"Create Group",
+    joinGrp:"Join with Code",inviteCode:"Invite Code",members:"Members",owner:"Owner",
+    postedBy:"By:",leave:"Leave Group",close:"Close",savedNote:"Protected — stays saved until you delete it yourself.",
+    noSaved:"No saved charts yet.",copied:"Copied!",saved:"Saved permanently!",
+    badIn:"Enter valid numbers & rate",switchMe:"Posting as (Demo)",grpHint:"Group name (Ex: Kalyan Team)",
+    codeHint:"6-char code",cloudNote:"Browser HTML saves locally in localStorage. Real live cloud friend sync runs in the Android app via Google Sign-In."
+  }
+};
+
+const KEY="total_hisab_html_v3";
+function todayISO(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;}
+function loadState(){
+  try{const raw=localStorage.getItem(KEY);if(raw)return JSON.parse(raw);}catch(e){}
+  return {
+    lang:"HI",unit:"RS",tab:"HISAB",market:"श्रीदेवी",session:"ओपन",input:"",
+    chartTab:"1",chartScope:"SESSION",pannaFilter:"ALL",
+    slipMode:"MKT",slipFmt:"ALL",slipMkt:"ALL",slipSess:"ALL",slipDate:todayISO(),
+    histMode:"DAILY",histMkt:"ALL",histDate:todayISO(),
+    ctrlMkt:"ALL",ctrlSess:"ALL",ctrlDate:todayISO(),ctrlStatus:"ALL",
+    activeGroupId:"",meName:"You",
+    groups:[],slips:[],savedCharts:[]
+  };
+}
+let S=loadState();
+if(!Array.isArray(S.groups))S.groups=[];
+if(!Array.isArray(S.slips))S.slips=[];
+if(!Array.isArray(S.savedCharts))S.savedCharts=[];
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function T(){return STR[S.lang]||STR.HI;}
+function mLbl(k){const f=MARKETS.find(x=>x[0]===k);return f?(S.lang==="EN"?f[1]:f[0]):k;}
+function mDrop(k){const f=MARKETS.find(x=>x[0]===k);return f?(S.lang==="EN"?f[1]:`${f[0]} (${f[1]})`):k;}
+function sLbl(k){const f=SESSIONS.find(x=>x[0]===k);return f?(S.lang==="EN"?f[1]:f[0]):k;}
+function sDrop(k){const f=SESSIONS.find(x=>x[0]===k);return f?(S.lang==="EN"?f[1]:`${f[0]} (${f[1]})`):k;}
+function fmt(n){return S.unit==="PTS"?`${n} pts`:`₹${n}`;}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function toast(msg){const el=document.getElementById("toast");el.textContent=msg;el.classList.add("show");clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove("show"),1800);}
+function mergeMap(dst,src){if(!src)return;for(const [k,v] of Object.entries(src))dst[k]=(dst[k]||0)+Number(v||0);}
+function sumMap(m){return Object.values(m||{}).reduce((a,b)=>a+Number(b||0),0);}
+function copyTxt(t){if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>toast(T().copied)).catch(()=>fallbackCopy(t));else fallbackCopy(t);}
+function fallbackCopy(t){const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast(T().copied);}catch(e){}document.body.removeChild(ta);}
+function genCode(){const c="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let r="";for(let i=0;i<6;i++)r+=c[Math.floor(Math.random()*c.length)];return r;}
+function currentSlips(){const gid=S.activeGroupId||"";return S.slips.filter(x=>(x.groupId||"")===gid);}
+function activeGroup(){return S.groups.find(g=>g.id===S.activeGroupId)||null;}
+
+// 2-Pass Message Parser (matches Android MessageParser.kt)
+function jodiFamily(raw){
+  const s=raw.length<2?"0"+raw:raw.slice(0,2);const a=s[0],b=s[1],ca=CUT[a]||a,cb=CUT[b]||b;
+  return [...new Set([a+b,b+a,a+cb,cb+a,ca+b,b+ca,ca+cb,cb+ca])];
+}
+function pannaFamily(raw){
+  const s=raw.padStart(3,"0").slice(-3);
+  const a=[s[0],CUT[s[0]]||s[0]],b=[s[1],CUT[s[1]]||s[1]],c=[s[2],CUT[s[2]]||s[2]],out=new Set();
+  for(const i of a)for(const j of b)for(const k of c){
+    out.add([i,j,k].sort((x,y)=>(x==="0"?10:+x)-(y==="0"?10:+y)).join(""));
+  }
+  return [...out];
+}
+function expandUnrated(d,hint=1){
+  if(!d||!/^\d+$/.test(d))return[];
+  if(d.length<=3)return[d];
+  if(hint>=2&&hint<=3&&d.length%hint===0){const a=[];for(let i=0;i<d.length;i+=hint)a.push(d.slice(i,i+hint));return a;}
+  return d.split("");
+}
+function addE(m1,m2,m3,n,amt){
+  if(!n||amt<=0)return;
+  if(n.length===1)m1[n]=(m1[n]||0)+amt;
+  else if(n.length===2)m2[n]=(m2[n]||0)+amt;
+  else if(n.length===3)m3[n]=(m3[n]||0)+amt;
+}
+function parseGluedDot(segs,out){
+  const firstNum=segs[0],lastAmt=parseInt(segs[segs.length-1],10);
+  if(firstNum.length<1||firstNum.length>3||!(lastAmt>0))return false;
+  const lead=/^(1000|[1-9]00|[1-9]50|[1-9]0|[1-9]5|[1-9]\d)/;
+  const hint=firstNum.length;
+  if(segs.length===3){
+    const m=segs[1].match(lead);if(!m)return false;
+    const topAmt=parseInt(m[1],10),rem=segs[1].slice(m[1].length);if(!rem)return false;
+    const bLen=rem.length>firstNum.length?firstNum.length:1;
+    const bottom=rem.slice(-bLen),mid=rem.slice(0,-bLen);
+    out.push({t:"R",n:firstNum,a:topAmt});
+    if(mid)out.push({t:"U",ns:expandUnrated(mid,hint)});
+    out.push({t:"R",n:bottom,a:lastAmt});
+    return true;
+  }
+  const m=segs[1].match(lead);if(!m)return false;
+  const topAmt=parseInt(m[1],10),midStart=segs[1].slice(m[1].length);
+  out.push({t:"R",n:firstNum,a:topAmt});
+  if(midStart)out.push({t:"U",ns:expandUnrated(midStart,hint)});
+  for(let i=2;i<segs.length-1;i++){
+    const seg=segs[i];
+    if(i===segs.length-2){
+      const bn=seg.length<=3?seg:seg.slice(-hint);
+      if(seg.length>bn.length)out.push({t:"U",ns:expandUnrated(seg.slice(0,-bn.length),hint)});
+      out.push({t:"R",n:bn,a:lastAmt});
+    }else{
+      const nx=segs[i+1];
+      if(seg.length>=1&&seg.length<=3&&nx.length>=4){
+        const ma=nx.match(lead);
+        if(ma){
+          out.push({t:"R",n:seg,a:parseInt(ma[1],10)});
+          const rest=nx.slice(ma[1].length);
+          if(rest)out.push({t:"U",ns:expandUnrated(rest,hint)});
+          i++;continue;
+        }
+      }
+      out.push({t:"U",ns:expandUnrated(seg,hint)});
+    }
+  }
+  return true;
+}
+function parseMsg(text){
+  const m1={},m2={},m3={};
+  if(!text||!text.trim())return{m1,m2,m3,s1:0,s2:0,s3:0,total:0};
+  if(/(?:रू|रु|rs)\.?\s*\d+\s*(?:ने|से|रुपये|रूपये)/i.test(text)){
+    const clean=text.replace(/एक[ुू][नण][\s\S]*$/i," ");
+    const re=/(?:रू|रु|rs)\.?\s*(\d+)\s*(?:ने|से|रुपये|रूपये)?/ig;
+    let last=0,m;
+    while((m=re.exec(clean))){
+      const nums=clean.slice(last,m.index).match(/\d{1,3}/g)||[];
+      const rate=parseInt(m[1],10)||0;
+      nums.forEach(n=>addE(m1,m2,m3,n,rate));
+      last=re.lastIndex;
+    }
+    const s1=sumMap(m1),s2=sumMap(m2),s3=sumMap(m3);
+    return{m1,m2,m3,s1,s2,s3,total:s1+s2+s3};
+  }
+  const items=[];
+  for(const raw of text.split(/\r?\n+/)){
+    const ln=raw.trim();if(!ln)continue;
+    let m;
+    // Reverse "50=fm.503" support
+    if((m=ln.match(/^(\d+)\s*[=:\-*xX+₹]\s*(?:fm|fam|family|फैमिली|फेमिली|फॅमिली)[\s.,\-*+=₹rs]*(\d{1,3})$/i))){
+      const rate=parseInt(m[1],10),num=m[2];
+      if(rate>0){
+        if(num.length===2)jodiFamily(num).forEach(x=>items.push({t:"R",n:x,a:rate}));
+        else if(num.length===3)pannaFamily(num).forEach(x=>items.push({t:"R",n:x,a:rate}));
+        else{items.push({t:"R",n:num,a:rate});items.push({t:"R",n:CUT[num]||num,a:rate});}
+      }
+      continue;
+    }
+    if((m=ln.match(/^[=:\-*xX+₹]\s*(\d+)$/))){items.push({t:"M",a:parseInt(m[1],10)});continue;}
+    if((m=ln.match(/^([\d\s,.\-]+?)\s*[=:\-*xX+₹]\s*$/))){
+      const ns=(m[1].match(/\d+/g)||[]).flatMap(x=>expandUnrated(x));
+      if(ns.length)items.push({t:"U",ns});continue;
+    }
+    if((m=ln.match(/^(\d)[\s.,\-*+=]+(sp|dp|tp)[\s.,\-*+=₹rs]*(\d+)$/i))){
+      const list=({SP,DP,TP}[m[2].toUpperCase()]||{})[+m[1]]||[];
+      const rate=parseInt(m[3],10);list.forEach(p=>items.push({t:"R",n:p,a:rate}));continue;
+    }
+    if((m=ln.match(/^(.*?)(?:fm|fam|family|फैमिली|फेमिली|फॅमिली)[\s.,\-*+=₹rs]*(\d+)$/i))){
+      const nums=m[1].match(/\d{1,3}/g)||[],rate=parseInt(m[2],10);
+      nums.forEach(n=>{
+        if(n.length===2)jodiFamily(n).forEach(x=>items.push({t:"R",n:x,a:rate}));
+        else if(n.length===3)pannaFamily(n).forEach(x=>items.push({t:"R",n:x,a:rate}));
+        else{items.push({t:"R",n:n,a:rate});items.push({t:"R",n:CUT[n]||n,a:rate});}
+      });
+      continue;
+    }
+    if(ln.includes(".")&&/\s/.test(ln)&&!ln.includes("=")&&!ln.includes("₹")){
+      const parts=ln.split(/\s+/).filter(Boolean);
+      const dps=parts.filter(p=>/^\d{1,3}\.\d+$/.test(p));
+      if(dps.length>=2){
+        const hint=Math.min(3,Math.max(1,dps[0].split(".")[0].length));
+        for(const p of parts){
+          if(/^\d{1,3}\.\d+$/.test(p)){const[n,a]=p.split(".");items.push({t:"R",n,a:parseInt(a,10)});}
+          else if(/^\d+$/.test(p))items.push({t:"U",ns:expandUnrated(p,hint)});
+        }
+        continue;
+      }
+    }
+    const segs=ln.split(".");
+    if(!ln.includes("=")&&!ln.includes("₹")&&!ln.includes(" ")&&segs.length>=3&&segs.every(x=>/^\d+$/.test(x))){
+      if(segs.slice(1,-1).some(x=>x.length>=4)&&segs[0].length<=3&&parseGluedDot(segs,items))continue;
+    }
+    if(ln.includes("=")||ln.includes("₹")){
+      const sp=ln.split(/[=₹]/);
+      const rate=parseInt((sp[sp.length-1]||"").replace(/\D/g,""),10)||0;
+      const nums=sp.slice(0,-1).join(" ").match(/\d{1,3}/g)||[];
+      if(nums.length&&rate>0){nums.forEach(n=>items.push({t:"R",n,a:rate}));continue;}
+    }
+    const toks=ln.match(/\d+/g)||[];
+    if(toks.length>=2){
+      const rate=parseInt(toks[toks.length-1],10)||0;
+      for(let i=0;i<toks.length-1;i++){
+        if(toks[i].length<=3)items.push({t:"R",n:toks[i],a:rate});
+        else items.push({t:"U",ns:expandUnrated(toks[i])});
+      }
+    }else if(toks.length===1){
+      items.push({t:"U",ns:expandUnrated(toks[0])});
+    }
+  }
+  const rates=items.map(it=>it.t==="U"?null:it.a);
+  items.forEach((it,i)=>{
+    if(it.t==="R")addE(m1,m2,m3,it.n,it.a);
+    else if(it.t==="U"){
+      let eff=null;
+      for(let j=i+1;j<items.length;j++)if(rates[j]){eff=rates[j];break;}
+      if(!eff)for(let j=i-1;j>=0;j--)if(rates[j]){eff=rates[j];break;}
+      if(eff)it.ns.forEach(n=>addE(m1,m2,m3,n,eff));
+    }
+  });
+  const s1=sumMap(m1),s2=sumMap(m2),s3=sumMap(m3);
+  return{m1,m2,m3,s1,s2,s3,total:s1+s2+s3};
+}
+
+// Actions
+function toggleLang(){S.lang=S.lang==="HI"?"EN":"HI";persist();render();}
+function toggleUnit(){S.unit=S.unit==="RS"?"PTS":"RS";persist();render();}
+function setTab(t){S.tab=t;persist();render();}
+function saveSlip(raw){
+  const text=(raw??S.input).trim();
+  const p=parseMsg(text);
+  if(p.total<=0){toast(T().badIn);return;}
+  const grp=activeGroup();
+  S.slips.unshift({
+    id:Date.now()+"_"+Math.floor(Math.random()*999),
+    groupId:grp?grp.id:"",
+    authorName:grp?(S.meName||"You"):"",
+    dateISO:todayISO(),
+    timeStr:new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}),
+    market:S.market,session:S.session,raw:text,
+    map1:p.m1,map2:p.m2,map3:p.m3,s1:p.s1,s2:p.s2,s3:p.s3,total:p.total,
+    inTotal:true,inLoading:true
+  });
+  S.input="";persist();render();
+}
+async function pasteAndSave(){
+  try{const txt=await navigator.clipboard.readText();if(txt&&txt.trim()){S.input=txt;saveSlip(txt);}else toast(T().badIn);}
+  catch(e){toast("Paste directly in box");}
+}
+function toggleFlag(id,field){
+  const s=S.slips.find(x=>x.id===id);if(!s)return;
+  s[field]=!s[field];persist();render();
+}
+function setAllCtrl(field,val){
+  const list=getFilteredControl();
+  list.forEach(s=>s[field]=val);persist();render();
+}
+function deleteSlip(id){
+  if(!confirm(T().del+"?"))return;
+  S.slips=S.slips.filter(x=>x.id!==id);persist();render();
+}
+function deleteDay(dateISO,market){
+  if(!confirm(`${mLbl(market)} (${dateISO}) - ${T().del}?`))return;
+  const gid=S.activeGroupId||"";
+  S.slips=S.slips.filter(x=>!((x.groupId||"")===gid&&x.dateISO===dateISO&&x.market===market));
+  persist();render();
+}
+function clearActiveMkt(){
+  if(!confirm(`${mLbl(S.market)} ${sLbl(S.session)} - ${T().clearMkt}?`))return;
+  const gid=S.activeGroupId||"",td=todayISO();
+  S.slips=S.slips.filter(x=>!((x.groupId||"")===gid&&x.dateISO===td&&x.market===S.market&&x.session===S.session));
+  persist();render();
+}
+function saveChartPermanent(snap){
+  S.savedCharts.unshift({
+    id:"sc_"+Date.now(),
+    savedAt:new Date().toLocaleString(),
+    market:snap.market,dateISO:snap.dateISO,scope:snap.scope,title:snap.title,
+    map1:snap.map1,map2:snap.map2,map3:snap.map3,total:snap.total,lTot:snap.lTot,
+    openTot:snap.openTot||0,closeTot:snap.closeTot||0,jfTot:snap.jfTot||0
+  });
+  persist();toast(T().saved);render();
+}
+function deleteSavedChart(id){
+  if(!confirm(T().del+"?"))return;
+  S.savedCharts=S.savedCharts.filter(x=>x.id!==id);persist();render();
+}
+function aggregateSlips(list){
+  const m1={},m2={},m3={};let s1=0,s2=0,s3=0,total=0,lTot=0,tc=0,lc=0,op=0,cl=0,jf=0;
+  for(const r of list){
+    if(r.inTotal){tc++;s1+=r.s1;s2+=r.s2;s3+=r.s3;total+=r.total;if(r.session==="ओपन")op+=r.total;else if(r.session==="क्लोज़")cl+=r.total;else jf+=r.total;}
+    if(r.inLoading){lc++;lTot+=r.total;mergeMap(m1,r.map1);mergeMap(m2,r.map2);mergeMap(m3,r.map3);}
+  }
+  return{m1,m2,m3,s1,s2,s3,total,lTot,tc,lc,op,cl,jf};
+}
+
+// Rendering helpers
+function renderLoadGroup(title,map){
+  const entries=Object.entries(map||{}).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
+  if(!entries.length)return"";
+  const tot=entries.reduce((a,[,v])=>a+v,0),maxV=entries[0][1];
+  return `<div class="load-group">
+    <div class="load-head"><span>${esc(title)} (${entries.length})</span><span class="mono">${fmt(tot)}</span></div>
+    <div class="load-grid3">${entries.map(([k,v])=>`<div class="lcell ${v===maxV?"top":""}"><span class="n">${esc(k)}</span><span class="a">${fmt(v)}</span></div>`).join("")}</div>
+  </div>`;
+}
+function renderFullLoadingCard(title,m1,m2,m3,onChartJs){
+  const has=Object.keys(m1).length||Object.keys(m2).length||Object.keys(m3).length;
+  return `<div class="card">
+    <div class="row between" style="margin-bottom:10px">
+      <div style="font-size:15px;font-weight:800;color:var(--primary)">${esc(title)}</div>
+      <button class="btn primary sm" onclick="${onChartJs}">${T().fullChart}</button>
+    </div>
+    ${has?(renderLoadGroup(T().sh1,m1)+renderLoadGroup(T().sh2,m2)+renderLoadGroup(T().sh3,m3)):`<div class="empty">${T().noLoad}</div>`}
+  </div>`;
+}
+function buildFullChartSnap(market,dateISO,scope){
+  const list=currentSlips().filter(x=>x.market===market&&x.dateISO===dateISO&&(scope==="OPEN_CLOSE"||x.session===scope));
+  const agg=aggregateSlips(list);
+  const scopeLbl=scope==="OPEN_CLOSE"?T().otc:sLbl(scope);
+  return{market,dateISO,scope,title:`${mLbl(market)} — ${scopeLbl} ${T().fullChart}`,map1:agg.m1,map2:agg.m2,map3:agg.m3,total:agg.total,lTot:agg.lTot,openTot:agg.op,closeTot:agg.cl,jfTot:agg.jf};
+}
+function renderChartGrids(map1,map2,map3,filter){
+  const m1Entries=ORD.map(d=>String(d));
+  const h1=`<div class="load-group"><div class="load-head"><span>${T().c1}</span><span class="mono">${fmt(sumMap(map1))}</span></div>
+    <div class="chart-1">${m1Entries.map(k=>{const v=map1[k]||0;return `<div class="ccell ${v>0?"has":""}"><div class="cn">${k}</div><div class="cv">${v>0?v:"-"}</div></div>`;}).join("")}</div></div>`;
+  const jodis=[];for(const r of ORD)for(const e of END)jodis.push(r+e);
+  const h2=`<div class="load-group"><div class="load-head"><span>${T().c2}</span><span class="mono">${fmt(sumMap(map2))}</span></div>
+    <div class="chart-2">${jodis.map(k=>{const v=map2[k]||0;return `<div class="ccell tiny ${v>0?"has":""}"><div class="cn">${k}</div><div class="cv">${v>0?v:"-"}</div></div>`;}).join("")}</div></div>`;
+  const pannas=[];
+  for(const d of ORD){
+    let arr=[];
+    if(!filter||filter==="ALL")arr=[...(SP[d]||[]),...(DP[d]||[]),...(TP[d]||[])];
+    else if(filter==="SP")arr=SP[d]||[];
+    else if(filter==="DP")arr=DP[d]||[];
+    else arr=TP[d]||[];
+    const tot=arr.reduce((a,p)=>a+(map3[p]||0),0);
+    pannas.push(`<div style="margin-bottom:8px">
+      <div class="row between" style="font-size:11px;font-weight:700;margin-bottom:3px;color:var(--muted)"><span>${S.lang==="EN"?"Ank":"अंक"} ${d} (${arr.length})</span><span class="mono" style="color:var(--primary)">${fmt(tot)}</span></div>
+      <div class="chart-3">${arr.map(p=>{const v=map3[p]||0;return `<div class="ccell tiny ${v>0?"has":""}"><div class="cn">${p}</div><div class="cv">${v>0?v:"-"}</div></div>`;}).join("")}</div>
+    </div>`);
+  }
+  const h3=`<div class="load-group"><div class="load-head"><span>${T().c3}</span><span class="mono">${fmt(sumMap(map3))}</span></div>${pannas.join("")}</div>`;
+  return h1+h2+h3;
+}
+function openFullChartModal(snap){
+  window._lastSnap=snap;
+  const b=document.getElementById("chartModalBody");
+  b.innerHTML=`
+    <div class="row between" style="margin-bottom:10px">
+      <div style="font-size:16px;font-weight:800;color:var(--primary)">${esc(snap.title)}</div>
+      <button class="btn sm" onclick="closeModal('chartModal')">${T().close}</button>
+    </div>
+    <div class="chart-banner">
+      <div><div style="font-weight:800;font-size:14px">${esc(snap.title)}</div><div style="font-size:11px;opacity:.85">${esc(snap.dateISO)}</div></div>
+      <div class="mono" style="font-size:18px;font-weight:800">${fmt(snap.total)}</div>
+    </div>
+    <div class="row wraprow" style="margin-bottom:10px">
+      <button class="btn primary sm" onclick="saveChartPermanent(window._lastSnap)">💾 ${T().saveChart}</button>
+      <button class="btn wa sm" onclick="downloadSnapPng(window._lastSnap)">${T().dlPng}</button>
+    </div>
+    ${renderChartGrids(snap.map1,snap.map2,snap.map3,"ALL")}
+    <div class="chart-footer">${T().sh1}: ${fmt(sumMap(snap.map1))} • ${T().sh2}: ${fmt(sumMap(snap.map2))} • ${T().sh3}: ${fmt(sumMap(snap.map3))} • ${fmt(snap.lTot)}</div>`;
+  document.getElementById("chartModal").classList.add("open");
+}
+function downloadSnapPng(snap){
+  const c=document.createElement("canvas");c.width=960;c.height=520;const ctx=c.getContext("2d");
+  ctx.fillStyle="#F4F2EC";ctx.fillRect(0,0,c.width,c.height);
+  ctx.fillStyle="#0E3A2D";ctx.fillRect(0,0,c.width,78);
+  ctx.fillStyle="#FFFFFF";ctx.font="bold 28px sans-serif";ctx.fillText(snap.title,24,42);
+  ctx.font="16px monospace";ctx.fillText(snap.dateISO,24,66);
+  ctx.font="bold 26px monospace";ctx.fillText(fmt(snap.total),760,48);
+  const drawRow=(lbl,map,y)=>{
+    ctx.fillStyle="#0E3A2D";ctx.font="bold 20px sans-serif";ctx.fillText(`${lbl} (${fmt(sumMap(map))})`,24,y);
+    const items=Object.entries(map).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]).slice(0,18);
+    ctx.fillStyle="#1B2420";ctx.font="bold 16px monospace";
+    let line=items.map(([k,v])=>`${k}:${v}`).join("  ");
+    ctx.fillText(line||"-",24,y+30,910);
+  };
+  drawRow(T().sh1,snap.map1,135);drawRow(T().sh2,snap.map2,245);drawRow(T().sh3,snap.map3,355);
+  ctx.fillStyle="#0E3A2D";ctx.fillRect(0,455,c.width,65);
+  ctx.fillStyle="#fff";ctx.font="bold 20px monospace";
+  ctx.fillText(`${T().sh1}: ${fmt(sumMap(snap.map1))}  •  ${T().sh2}: ${fmt(sumMap(snap.map2))}  •  ${T().sh3}: ${fmt(sumMap(snap.map3))}  •  Total: ${fmt(snap.total)}`,24,495);
+  const a=document.createElement("a");a.download=`${snap.market}_${snap.dateISO}.png`;a.href=c.toDataURL("image/png");a.click();
+}
+function openFriendsModal(){
+  const grp=activeGroup();
+  const body=document.getElementById("friendsModalBody");
+  body.innerHTML=`
+    <div class="row between" style="margin-bottom:8px">
+      <div style="font-size:18px;font-weight:800;color:var(--primary)">👥 ${T().friends}</div>
+      <button class="btn sm" onclick="closeModal('friendsModal')">${T().close}</button>
+    </div>
+    <div class="card soft" style="border-color:var(--amberB);background:var(--amber);color:var(--amberT);font-size:12px">
+      ${T().cloudNote}
+    </div>
+    <div class="card">
+      <div class="lbl">${T().switchMe}</div>
+      <div class="row"><input id="meNameIn" value="${esc(S.meName)}" placeholder="Your / Friend name"><button class="btn primary sm" onclick="S.meName=document.getElementById('meNameIn').value.trim()||'You';persist();openFriendsModal();">Set</button></div>
+    </div>
+    ${grp?`<div class="card lock">
+      <div class="row between"><div><div style="font-size:16px;font-weight:800;color:var(--primary)">${esc(grp.name)}</div><div class="mono" style="font-size:13px;font-weight:700">${T().inviteCode}: ${esc(grp.code)}</div></div><span class="badge">${grp.members.length}</span></div>
+      <div class="row" style="margin-top:8px">
+        <button class="btn sm grow" onclick="copyTxt('${esc(grp.code)}')">${T().copy}</button>
+        <button class="btn wa sm grow" onclick="window.open('https://wa.me/?text='+encodeURIComponent('Total Hisab group: ${grp.name}\\nInvite Code: ${grp.code}'),'_blank')">${T().wa}</button>
+      </div>
+      <div class="divider"></div>
+      <div class="lbl">${T().members}</div>
+      ${grp.members.map(m=>`<div class="row between" style="margin-bottom:5px"><span style="font-size:13px;font-weight:700">${esc(m.name)} ${m.owner?`<span class="badge">${T().owner}</span>`:""}</span>${!m.owner?`<button class="btn danger sm" onclick="removeDemoMember('${grp.id}','${esc(m.name)}')">${T().del}</button>`:""}</div>`).join("")}
+      <div class="row" style="margin-top:8px"><input id="addFriendIn" placeholder="Friend name (e.g. Rahul)"><button class="btn sm primary" onclick="addDemoFriend('${grp.id}')">+ Add</button></div>
+    </div>`:""}
+    <div class="card">
+      <button class="btn full ${!S.activeGroupId?"primary":""}" style="margin-bottom:6px;justify-content:space-between" onclick="S.activeGroupId='';persist();openFriendsModal();render();"><span>👤 ${T().personal}</span><span>${!S.activeGroupId?"✓":""}</span></button>
+      ${S.groups.map(g=>`<button class="btn full ${S.activeGroupId===g.id?"primary":""}" style="margin-bottom:6px;justify-content:space-between" onclick="S.activeGroupId='${g.id}';persist();openFriendsModal();render();"><span>👥 ${esc(g.name)} (${esc(g.code)})</span><span>${S.activeGroupId===g.id?"✓":""}</span></button>`).join("")}
+    </div>
+    <div class="card">
+      <div class="lbl">${T().createGrp}</div>
+      <div class="row"><input id="newGrpName" placeholder="${T().grpHint}"><button class="btn primary sm" onclick="createDemoGroup()">+ Create</button></div>
+    </div>
+    <div class="card">
+      <div class="lbl">${T().joinGrp}</div>
+      <div class="row"><input id="joinCodeIn" placeholder="${T().codeHint}" style="text-transform:uppercase;font-family:var(--mono)"><button class="btn sm" onclick="joinDemoGroup()">Join</button></div>
+    </div>`;
+  document.getElementById("friendsModal").classList.add("open");
+}
+function createDemoGroup(){
+  const name=(document.getElementById("newGrpName").value||"").trim();if(!name)return;
+  const id="grp_"+Date.now();
+  S.groups.push({id,name,code:genCode(),members:[{name:S.meName||"You",owner:true}]});
+  S.activeGroupId=id;persist();openFriendsModal();render();
+}
+function joinDemoGroup(){
+  const code=(document.getElementById("joinCodeIn").value||"").trim().toUpperCase();
+  const g=S.groups.find(x=>x.code===code);if(!g){toast("Code not found");return;}
+  S.activeGroupId=g.id;persist();openFriendsModal();render();
+}
+function addDemoFriend(gid){
+  const nm=(document.getElementById("addFriendIn").value||"").trim();if(!nm)return;
+  const g=S.groups.find(x=>x.id===gid);if(!g)return;
+  if(!g.members.some(m=>m.name===nm))g.members.push({name:nm,owner:false});
+  S.meName=nm;persist();openFriendsModal();render();
+}
+function removeDemoMember(gid,nm){
+  const g=S.groups.find(x=>x.id===gid);if(!g)return;
+  g.members=g.members.filter(m=>m.name!==nm);persist();openFriendsModal();render();
+}
+function closeModal(id){document.getElementById(id).classList.remove("open");}
+
+// Screen renderers
+function renderHisab(){
+  const grp=activeGroup();
+  const td=todayISO();
+  const actList=currentSlips().filter(x=>x.dateISO===td&&x.market===S.market&&x.session===S.session);
+  const agg=aggregateSlips(actList);
+  const loadTitle=`${mLbl(S.market)} ${sLbl(S.session)} — ${T().fullLoading}`;
+  const snapJs=`openFullChartModal(buildFullChartSnap('${S.market}','${td}','${S.session}'))`;
+  return `
+    <button class="friends-bar ${grp?"active":""}" onclick="openFriendsModal()">
+      <div>
+        <div class="f-title">👥 ${grp?esc(grp.name):T().friends}</div>
+        <div class="f-sub">${grp?`${T().inviteCode}: ${esc(grp.code)} • ${grp.members.length} members • ${T().postedBy} ${esc(S.meName)}`:T().personal}</div>
+      </div>
+      <span class="badge">${grp?"SHARED":"LOCAL"}</span>
+    </button>
+    <div class="card lock">
+      <div class="lbl">🔒 ${T().lock}</div>
+      <div class="row">
+        <select class="grow" onchange="S.market=this.value;persist();render();">${MARKETS.map(([k])=>`<option value="${k}" ${S.market===k?"selected":""}>${mDrop(k)}</option>`).join("")}</select>
+        <select style="width:140px" onchange="S.session=this.value;persist();render();">${SESSIONS.map(([k])=>`<option value="${k}" ${S.session===k?"selected":""}>${sDrop(k)}</option>`).join("")}</select>
+      </div>
+      <div class="status-bar"><span>${mLbl(S.market)} • ${sLbl(S.session)}</span><span class="mono">${actList.length} (टोटल:${agg.tc} | लोडिंग:${agg.lc})</span></div>
+    </div>
+    <div class="card">
+      <textarea id="msgInput" placeholder="${esc(T().ph)}" oninput="S.input=this.value;persist();">${esc(S.input)}</textarea>
+      <div class="row" style="margin-top:10px">
+        <button class="btn primary grow" onclick="saveSlip()">${T().calcSave}</button>
+        <button class="btn" onclick="pasteAndSave()">${T().paste}</button>
+        <button class="btn" onclick="S.input='';persist();render();">${T().clear}</button>
+      </div>
+    </div>
+    <div class="sum-grid">
+      <div class="sum-box"><div class="k">${T().s1}</div><div class="v">${fmt(agg.s1)}</div></div>
+      <div class="sum-box"><div class="k">${T().s2}</div><div class="v">${fmt(agg.s2)}</div></div>
+      <div class="sum-box"><div class="k">${T().s3}</div><div class="v">${fmt(agg.s3)}</div></div>
+      <div class="sum-box grand"><div class="k">${T().sg}</div><div class="v">${fmt(agg.total)}</div></div>
+    </div>
+    ${renderFullLoadingCard(loadTitle,agg.m1,agg.m2,agg.m3,snapJs)}
+  `;
+}
+
+function renderChart(){
+  const td=todayISO();
+  const scope=S.chartScope;
+  const list=currentSlips().filter(x=>x.dateISO===td&&x.market===S.market&&(scope==="OPEN_CLOSE"||x.session===S.session));
+  const agg=aggregateSlips(list);
+  const snapJs=`saveChartPermanent(buildFullChartSnap('${S.market}','${td}','${scope==="OPEN_CLOSE"?"OPEN_CLOSE":S.session}'))`;
+  const dlJs=`downloadSnapPng(buildFullChartSnap('${S.market}','${td}','${scope==="OPEN_CLOSE"?"OPEN_CLOSE":S.session}'))`;
+  const m1=ORD.map(d=>String(d));
+  let gridHtml="";
+  if(S.chartTab==="1"){
+    gridHtml=`<div class="load-group"><div class="load-head"><span>${T().c1}</span><span class="mono">${fmt(sumMap(agg.m1))}</span></div>
+      <div class="chart-1">${m1.map(k=>{const v=agg.m1[k]||0;return `<div class="ccell ${v>0?"has":""}"><div class="cn">${k}</div><div class="cv">${v>0?v:"-"}</div></div>`;}).join("")}</div></div>`;
+  }else if(S.chartTab==="2"){
+    const jodis=[];for(const r of ORD)for(const e of END)jodis.push(r+e);
+    gridHtml=`<div class="load-group"><div class="load-head"><span>${T().c2}</span><span class="mono">${fmt(sumMap(agg.m2))}</span></div>
+      <div class="chart-2">${jodis.map(k=>{const v=agg.m2[k]||0;return `<div class="ccell tiny ${v>0?"has":""}"><div class="cn">${k}</div><div class="cv">${v>0?v:"-"}</div></div>`;}).join("")}</div></div>`;
+  }else{
+    gridHtml=`<div class="seg">${["ALL","SP","DP","TP"].map(f=>`<button class="${S.pannaFilter===f?"on":""}" onclick="S.pannaFilter='${f}';persist();render();">${f==="ALL"?T().all:f}</button>`).join("")}</div>`+
+      ORD.map(d=>{
+        const arr=S.pannaFilter==="SP"?SP[d]:S.pannaFilter==="DP"?DP[d]:S.pannaFilter==="TP"?TP[d]:[...SP[d],...DP[d],...TP[d]];
+        const tot=arr.reduce((a,p)=>a+(agg.m3[p]||0),0);
+        return `<div class="load-group" style="padding:8px"><div class="load-head" style="margin-bottom:5px"><span>${S.lang==="EN"?"Ank":"अंक"} ${d} (${arr.length})</span><span class="mono">${fmt(tot)}</span></div>
+          <div class="chart-3">${arr.map(p=>{const v=agg.m3[p]||0;return `<div class="ccell tiny ${v>0?"has":""}"><div class="cn">${p}</div><div class="cv">${v>0?v:"-"}</div></div>`;}).join("")}</div></div>`;
+      }).join("");
+  }
+  return `
+    <div class="card">
+      <div class="row between" style="margin-bottom:8px">
+        <div style="font-size:16px;font-weight:800;color:var(--primary)">${mLbl(S.market)} • ${scope==="OPEN_CLOSE"?T().otc:sLbl(S.session)}</div>
+        <div class="mono" style="font-weight:800;color:var(--primary)">${fmt(agg.total)}</div>
+      </div>
+      <div class="seg">
+        <button class="${scope==="SESSION"?"on":""}" onclick="S.chartScope='SESSION';persist();render();">${T().sessOnly}</button>
+        <button class="${scope==="OPEN_CLOSE"?"on":""}" onclick="S.chartScope='OPEN_CLOSE';persist();render();">${T().otc}</button>
+      </div>
+      <div class="row wraprow">
+        <button class="btn primary sm grow" onclick="${snapJs}">💾 ${T().saveChart}</button>
+        <button class="btn wa sm grow" onclick="${dlJs}">${T().dlPng}</button>
+      </div>
+    </div>
+    <div class="seg">
+      <button class="${S.chartTab==="1"?"on":""}" onclick="S.chartTab='1';persist();render();">${T().c1}</button>
+      <button class="${S.chartTab==="2"?"on":""}" onclick="S.chartTab='2';persist();render();">${T().c2}</button>
+      <button class="${S.chartTab==="3"?"on":""}" onclick="S.chartTab='3';persist();render();">${T().c3}</button>
+    </div>
+    ${gridHtml}
+  `;
+}
+
+function formatMapLine(map,fmtMode){
+  const e=Object.entries(map||{}).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
+  if(!e.length)return"";
+  return fmtMode==="SHORT"?e.map(([k,v])=>`${k}.${v}`).join(" "):e.map(([k,v])=>`${k} = ${fmt(v)}`).join("\n");
+}
+function renderSlips(){
+  const dates=[...new Set(currentSlips().map(x=>x.dateISO))].sort().reverse();
+  const list=currentSlips().filter(x=>(S.slipMkt==="ALL"||x.market===S.slipMkt)&&(S.slipSess==="ALL"||x.session===S.slipSess)&&(!S.slipDate||x.dateISO===S.slipDate)&&x.inLoading);
+  let cards=[];
+  if(S.slipMode==="MKT"){
+    const groups={};
+    for(const r of list){const k=`${r.dateISO}||${r.market}||${r.session}`;(groups[k]||(groups[k]={dateISO:r.dateISO,market:r.market,session:r.session,m1:{},m2:{},m3:{},tot:0})).tot+=r.total;mergeMap(groups[k].m1,r.map1);mergeMap(groups[k].m2,r.map2);mergeMap(groups[k].m3,r.map3);}
+    cards=Object.values(groups).map(g=>{
+      const lines=[`${mLbl(g.market)} ${sLbl(g.session)} (${g.dateISO})`];
+      if((S.slipFmt==="ALL"||S.slipFmt==="1"||S.slipFmt==="SHORT")&&Object.keys(g.m1).length)lines.push(`[${T().sh1}]\n${formatMapLine(g.m1,S.slipFmt)}`);
+      if((S.slipFmt==="ALL"||S.slipFmt==="2"||S.slipFmt==="SHORT")&&Object.keys(g.m2).length)lines.push(`[${T().sh2}]\n${formatMapLine(g.m2,S.slipFmt)}`);
+      if((S.slipFmt==="ALL"||S.slipFmt==="3"||S.slipFmt==="SHORT")&&Object.keys(g.m3).length)lines.push(`[${T().sh3}]\n${formatMapLine(g.m3,S.slipFmt)}`);
+      lines.push(`Total: ${fmt(g.tot)}`);
+      return{title:`${mLbl(g.market)} • ${sLbl(g.session)}`,sub:g.dateISO,market:g.market,dateISO:g.dateISO,text:lines.join("\n")};
+    });
+  }else{
+    cards=list.map(r=>({
+      title:`${mLbl(r.market)} • ${sLbl(r.session)}`,
+      sub:`${r.dateISO} ${r.timeStr}${r.authorName?` • ${T().postedBy} ${r.authorName}`:""}`,
+      market:r.market,dateISO:r.dateISO,
+      text:`${mLbl(r.market)} ${sLbl(r.session)}${r.authorName?` (${r.authorName})`:""}\n${r.raw}\nTotal: ${fmt(r.total)}`
+    }));
+  }
+  window._slipTexts=cards.map(c=>c.text);
+  return `
+    <div class="card">
+      <div class="seg">
+        <button class="${S.slipMode==="MKT"?"on":""}" onclick="S.slipMode='MKT';persist();render();">${T().byMkt}</button>
+        <button class="${S.slipMode==="MSG"?"on":""}" onclick="S.slipMode='MSG';persist();render();">${T().byMsg}</button>
+      </div>
+      <div class="row" style="margin-bottom:8px">
+        <select class="grow" onchange="S.slipMkt=this.value;persist();render();"><option value="ALL">${T().allMkt}</option>${MARKETS.map(([k])=>`<option value="${k}" ${S.slipMkt===k?"selected":""}>${mLbl(k)}</option>`).join("")}</select>
+        <select class="grow" onchange="S.slipSess=this.value;persist();render();"><option value="ALL">${T().allSess}</option>${SESSIONS.map(([k])=>`<option value="${k}" ${S.slipSess===k?"selected":""}>${sLbl(k)}</option>`).join("")}</select>
+      </div>
+      <div class="row wraprow">
+        <button class="btn sm ${S.slipDate===todayISO()?"primary":""}" onclick="S.slipDate='${todayISO()}';persist();render();">${T().today}</button>
+        <button class="btn sm ${!S.slipDate?"primary":""}" onclick="S.slipDate='';persist();render();">${T().allDates}</button>
+        <button class="btn sm primary" onclick="copyTxt((window._slipTexts||[]).join('\\n\\n=====\\n\\n'))">${T().copyAll}</button>
+      </div>
+    </div>
+    ${cards.length?cards.map((c,i)=>`<div class="card">
+      <div class="row between"><div><div style="font-weight:800;font-size:14px;color:var(--primary)">${esc(c.title)}</div><div class="muted">${esc(c.sub)}</div></div>
+        <button class="btn sm" onclick="openFullChartModal(buildFullChartSnap('${c.market}','${c.dateISO}','OPEN_CLOSE'))">${T().fullChart}</button></div>
+      <div class="slip-pre">${esc(c.text)}</div>
+      <button class="btn sm full" onclick="copyTxt(window._slipTexts[${i}])">${T().copy}</button>
+    </div>`).join(""):`<div class="empty">${T().noLoad}</div>`}
+  `;
+}
+
+function getFilteredControl(){
+  return currentSlips().filter(x=>{
+    if(S.ctrlMkt!=="ALL"&&x.market!==S.ctrlMkt)return false;
+    if(S.ctrlSess!=="ALL"&&x.session!==S.ctrlSess)return false;
+    if(S.ctrlDate&&x.dateISO!==S.ctrlDate)return false;
+    if(S.ctrlStatus==="TOFF"&&x.inTotal)return false;
+    if(S.ctrlStatus==="LOFF"&&x.inLoading)return false;
+    if(S.ctrlStatus==="BOTH"&&(x.inTotal||x.inLoading))return false;
+    return true;
+  });
+}
+function renderControl(){
+  const list=getFilteredControl();
+  return `
+    <div class="card">
+      <div style="font-size:16px;font-weight:800;color:var(--primary);margin-bottom:8px">${T().ctrlTitle}</div>
+      <div class="row" style="margin-bottom:8px">
+        <select class="grow" onchange="S.ctrlMkt=this.value;persist();render();"><option value="ALL">${T().allMkt}</option>${MARKETS.map(([k])=>`<option value="${k}" ${S.ctrlMkt===k?"selected":""}>${mLbl(k)}</option>`).join("")}</select>
+        <select class="grow" onchange="S.ctrlSess=this.value;persist();render();"><option value="ALL">${T().allSess}</option>${SESSIONS.map(([k])=>`<option value="${k}" ${S.ctrlSess===k?"selected":""}>${sLbl(k)}</option>`).join("")}</select>
+      </div>
+      <div class="row wraprow" style="margin-bottom:8px">
+        <button class="btn sm ${S.ctrlDate===todayISO()?"primary":""}" onclick="S.ctrlDate='${todayISO()}';persist();render();">${T().today}</button>
+        <button class="btn sm ${!S.ctrlDate?"primary":""}" onclick="S.ctrlDate='';persist();render();">${T().allDates}</button>
+        <button class="btn sm" onclick="setAllCtrl('inTotal',true)">${T().allTOn}</button>
+        <button class="btn sm" onclick="setAllCtrl('inLoading',true)">${T().allLOn}</button>
+      </div>
+    </div>
+    ${list.length?list.map(s=>`<div class="card">
+      <div class="row between" style="margin-bottom:6px">
+        <div><div style="font-weight:800;font-size:13px;color:var(--primary)">${mLbl(s.market)} • ${sLbl(s.session)}</div>
+          <div class="muted">${s.dateISO} ${s.timeStr}${s.authorName?` • ${T().postedBy} ${esc(s.authorName)}`:""}</div></div>
+        <div class="mono" style="font-weight:800">${fmt(s.total)}</div>
+      </div>
+      <div class="slip-pre" style="margin:6px 0">${esc(s.raw)}</div>
+      <div class="row">
+        <button class="tog grow ${s.inTotal?"on":""}" onclick="toggleFlag('${s.id}','inTotal')">${s.inTotal?T().tOn:T().tOff}</button>
+        <button class="tog grow ${s.inLoading?"on":""}" onclick="toggleFlag('${s.id}','inLoading')">${s.inLoading?T().lOn:T().lOff}</button>
+      </div>
+    </div>`).join(""):`<div class="empty">${T().noLoad}</div>`}
+  `;
+}
+
+function openSavedChartById(id){const sc=S.savedCharts.find(x=>x.id===id);if(sc)openFullChartModal(sc);}
+function copySlipRaw(id){const s=S.slips.find(x=>x.id===id);if(s)copyTxt(s.raw);}
+function renderHistory(){
+  const list=currentSlips().filter(x=>(S.histMkt==="ALL"||x.market===S.histMkt)&&(!S.histDate||x.dateISO===S.histDate));
+  let body="";
+  if(S.histMode==="SAVED"){
+    body=S.savedCharts.length?S.savedCharts.map(sc=>`<div class="card">
+      <div class="row between"><div><div style="font-weight:800;color:var(--primary)">${esc(sc.title)}</div>
+        <div class="muted">${esc(sc.dateISO)} • ${esc(sc.savedAt)}</div></div>
+        <span class="mono" style="font-weight:800">${fmt(sc.total)}</span></div>
+      <div class="muted" style="margin:6px 0">${T().savedNote}</div>
+      <div class="row">
+        <button class="btn primary sm grow" onclick="openSavedChartById('${esc(sc.id)}')">${T().fullChart}</button>
+        <button class="btn danger sm" onclick="deleteSavedChart('${esc(sc.id)}')">${T().del}</button>
+      </div>
+    </div>`).join(""):`<div class="empty">${T().noSaved}</div>`;
+  }else if(S.histMode==="DAILY"){
+    const buckets={};
+    for(const r of list){const k=`${r.dateISO}||${r.market}`;(buckets[k]||(buckets[k]={dateISO:r.dateISO,market:r.market,list:[]})).list.push(r);}
+    const arr=Object.values(buckets).sort((a,b)=>b.dateISO.localeCompare(a.dateISO));
+    body=arr.length?arr.map(b=>{
+      const ag=aggregateSlips(b.list);
+      return `<div class="card">
+        <div class="row between"><div><div style="font-weight:800;font-size:15px;color:var(--primary)">${mLbl(b.market)}</div>
+          <div class="muted">${b.dateISO} • ${b.list.length} msgs</div></div>
+          <div class="mono" style="font-weight:800;font-size:16px;color:var(--primary)">${fmt(ag.total)}</div></div>
+        <div class="muted mono" style="margin:6px 0">Open:${fmt(ag.op)} | Close:${fmt(ag.cl)} | Jodi:${fmt(ag.jf)}</div>
+        <div class="row wraprow">
+          <button class="btn primary sm grow" onclick="openFullChartModal(buildFullChartSnap('${b.market}','${b.dateISO}','OPEN_CLOSE'))">${T().fullChart}</button>
+          <button class="btn sm" onclick="saveChartPermanent(buildFullChartSnap('${b.market}','${b.dateISO}','OPEN_CLOSE'))">💾</button>
+          <button class="btn danger sm" onclick="deleteDay('${b.dateISO}','${b.market}')">${T().del}</button>
+        </div>
+      </div>`;
+    }).join(""):`<div class="empty">${T().noLoad}</div>`;
+  }else{
+    body=list.length?list.map(s=>`<div class="card">
+      <div class="row between"><div><div style="font-weight:800;color:var(--primary)">${mLbl(s.market)} • ${sLbl(s.session)}</div>
+        <div class="muted">${s.dateISO} ${s.timeStr}${s.authorName?` • ${T().postedBy} ${esc(s.authorName)}`:""}</div></div>
+        <div class="mono" style="font-weight:800">${fmt(s.total)}</div></div>
+      <div class="slip-pre">${esc(s.raw)}</div>
+      <div class="row">
+        <button class="btn sm grow" onclick="copySlipRaw('${esc(s.id)}')">${T().copy}</button>
+        <button class="btn danger sm" onclick="deleteSlip('${esc(s.id)}')">${T().del}</button>
+      </div>
+    </div>`).join(""):`<div class="empty">${T().noLoad}</div>`;
+  }
+  return `
+    <div class="card">
+      <div class="seg">
+        <button class="${S.histMode==="DAILY"?"on":""}" onclick="S.histMode='DAILY';persist();render();">${T().fullDay}</button>
+        <button class="${S.histMode==="SLIP"?"on":""}" onclick="S.histMode='SLIP';persist();render();">${T().eachSlip}</button>
+        <button class="${S.histMode==="SAVED"?"on":""}" onclick="S.histMode='SAVED';persist();render();">${T().savedCharts} (${S.savedCharts.length})</button>
+      </div>
+      ${S.histMode!=="SAVED"?`<div class="row wraprow">
+        <select class="grow" onchange="S.histMkt=this.value;persist();render();"><option value="ALL">${T().allMkt}</option>${MARKETS.map(([k])=>`<option value="${k}" ${S.histMkt===k?"selected":""}>${mLbl(k)}</option>`).join("")}</select>
+        <button class="btn sm ${S.histDate===todayISO()?"primary":""}" onclick="S.histDate='${todayISO()}';persist();render();">${T().today}</button>
+        <button class="btn sm ${!S.histDate?"primary":""}" onclick="S.histDate='';persist();render();">${T().allDates}</button>
+        <button class="btn danger sm" onclick="clearActiveMkt()">${T().clearMkt}</button>
+      </div>`:""}
+    </div>
+    ${body}
+  `;
+}
+
+function render(){
+  const t=T();
+  document.getElementById("btnLang").textContent=S.lang==="HI"?"EN":"HI";
+  document.getElementById("btnUnit").textContent=S.unit==="RS"?"₹ Rs":"Pts";
+  const allTot=currentSlips().filter(x=>x.dateISO===todayISO()&&x.inTotal).reduce((a,b)=>a+b.total,0);
+  document.getElementById("topGrand").textContent=fmt(allTot);
+  const app=document.getElementById("app");
+  app.innerHTML=S.tab==="HISAB"?renderHisab():S.tab==="CHART"?renderChart():S.tab==="SLIP"?renderSlips():S.tab==="CTRL"?renderControl():renderHistory();
+  const nav=[
+    ["HISAB","🧮",t.navHisab],["CHART","▦",t.navChart],["SLIP","🧾",t.navSlip],["CTRL","🎚️",t.navCtrl],["HIST","🕒",t.navHist]
+  ];
+  document.getElementById("bottomNav").innerHTML=nav.map(([id,ic,lb])=>`<button class="${S.tab===id?"on":""}" onclick="setTab('${id}')"><span class="ic">${ic}</span><span>${lb}</span></button>`).join("");
+}
+render();
+</script>
+</body>
+</html>

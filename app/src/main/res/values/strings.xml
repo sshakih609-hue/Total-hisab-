@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Total Hisab</string>
+    <string name="cd_toggle_language">Toggle language</string>
+    <string name="cd_toggle_unit">Toggle currency or points unit</string>
+    <string name="cd_select_market">Select market</string>
+    <string name="cd_select_session">Select session</string>
+    <string name="cd_select_date">Select date</string>
+    <string name="cd_close_sheet">Close details</string>
+    <string name="cd_copy_slip">Copy slip</string>
+    <string name="cd_delete_slip">Delete slip</string>
+    <string name="cd_share_whatsapp">Share chart on WhatsApp</string>
+    <string name="cd_download_chart">Download chart image</string>
+    <string name="cd_paste_message">Paste message from clipboard</string>
+    <string name="cd_clear_box">Clear input box</string>
+    <string name="cd_empty_chart">No data available</string>
+    <string name="cd_lock_market">Load market into calculator</string>
+</resources>

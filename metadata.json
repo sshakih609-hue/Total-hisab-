@@ -1,0 +1,6 @@
+{
+  "name": "Total Hisab",
+  "description": "Fast bilingual market ledger, smart message parser, chart generator, and slip manager.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,205 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user display profile and active shared ledger preference (no PII).",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID matching document ID."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Public display name shown on shared slips (1-50 chars)."
+        },
+        "activeLedgerId": {
+          "type": "string",
+          "description": "Optional active shared ledger ID (empty string means Personal mode)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was created (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was updated (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": ["userId", "displayName", "activeLedgerId", "createdAt", "updatedAt"]
+    },
+    "Ledger": {
+      "title": "Ledger",
+      "description": "A shared hisab ledger group where the owner and invited friends can post slips together.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Group name (1-60 chars)."
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "UID of the ledger creator (immutable)."
+        },
+        "inviteCode": {
+          "type": "string",
+          "description": "Unique 6-10 char uppercase alphanumeric invite code (immutable)."
+        },
+        "memberUids": {
+          "type": "array",
+          "description": "Bounded list (1-20) of authorized member UIDs including ownerId."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": ["name", "ownerId", "inviteCode", "memberUids", "createdAt", "updatedAt"]
+    },
+    "Invite": {
+      "title": "Invite",
+      "description": "Exact-code invite lookup doc preventing collection scraping.",
+      "type": "object",
+      "properties": {
+        "inviteCode": {
+          "type": "string",
+          "description": "6-10 char uppercase alphanumeric code matching document ID."
+        },
+        "ledgerId": {
+          "type": "string",
+          "description": "Target ledger ID."
+        },
+        "ledgerName": {
+          "type": "string",
+          "description": "Display name of the target ledger (1-60 chars)."
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "UID of the ledger owner."
+        },
+        "active": {
+          "type": "boolean",
+          "description": "Whether friends can currently join using this invite code."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of invite creation (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": ["inviteCode", "ledgerId", "ledgerName", "ownerId", "active", "createdAt"]
+    },
+    "LedgerMember": {
+      "title": "LedgerMember",
+      "description": "Member metadata inside a shared ledger (no PII email).",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Member UID matching document ID."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name visible to group members (1-50 chars)."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["owner", "member"],
+          "description": "Role inside the shared ledger."
+        },
+        "inviteCode": {
+          "type": "string",
+          "description": "Invite code used when joining (validated against parent ledger)."
+        },
+        "joinedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of joining (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": ["userId", "displayName", "role", "inviteCode", "joinedAt"]
+    },
+    "SharedSlip": {
+      "title": "SharedSlip",
+      "description": "A calculated slip posted to a shared ledger by the owner or a friend.",
+      "type": "object",
+      "properties": {
+        "dateISO": {
+          "type": "string",
+          "description": "Date in YYYY-MM-DD format."
+        },
+        "timeStr": {
+          "type": "string",
+          "description": "Time label HH:mm."
+        },
+        "market": {
+          "type": "string",
+          "description": "Market key."
+        },
+        "session": {
+          "type": "string",
+          "description": "Session key."
+        },
+        "s1": { "type": "integer", "description": "1-ank subtotal." },
+        "s2": { "type": "integer", "description": "2-ank jodi subtotal." },
+        "s3": { "type": "integer", "description": "3-ank panna subtotal." },
+        "total": { "type": "integer", "description": "Total amount." },
+        "map1": { "type": "object", "description": "Native map of 1-ank number to integer amount." },
+        "map2": { "type": "object", "description": "Native map of jodi number to integer amount." },
+        "map3": { "type": "object", "description": "Native map of panna number to integer amount." },
+        "rawText": { "type": "string", "description": "Original pasted message text (<= 10000 chars)." },
+        "inTotal": { "type": "boolean", "description": "Whether included in Total calculation." },
+        "inLoading": { "type": "boolean", "description": "Whether included in Loading calculation." },
+        "authorId": { "type": "string", "description": "UID of the user who posted this slip." },
+        "authorName": { "type": "string", "description": "Display name of the author (1-50 chars)." },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "dateISO", "timeStr", "market", "session",
+        "s1", "s2", "s3", "total",
+        "map1", "map2", "map3", "rawText",
+        "inTotal", "inLoading", "authorId", "authorName",
+        "createdAt", "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile and active ledger preference."
+    },
+    "/ledgers/{ledgerId}": {
+      "schema": { "$ref": "#/entities/Ledger" },
+      "description": "Shared friend ledger rooms."
+    },
+    "/invites/{inviteCode}": {
+      "schema": { "$ref": "#/entities/Invite" },
+      "description": "Exact-code invite lookup documents (get only, no list)."
+    },
+    "/ledgers/{ledgerId}/members/{memberId}": {
+      "schema": { "$ref": "#/entities/LedgerMember" },
+      "description": "Members belonging to a shared ledger."
+    },
+    "/ledgers/{ledgerId}/slips/{slipId}": {
+      "schema": { "$ref": "#/entities/SharedSlip" },
+      "description": "Slips posted by members inside a shared ledger."
+    }
+  }
+}
